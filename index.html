@@ -1,0 +1,1836 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Alphabet Inc. (GOOGL) 深度财务分析</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300..700;1,9..40,300..700&family=DM+Serif+Display&family=JetBrains+Mono:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://www.gstatic.com/charts/loader.js"></script>
+<style>
+:root {
+  --bg-primary: #0a0f1a;
+  --bg-secondary: #111827;
+  --bg-card: #151d2e;
+  --bg-card-hover: #1a2438;
+  --bg-table-row: #12192a;
+  --bg-table-row-alt: #161f33;
+  --border-subtle: rgba(255,255,255,0.06);
+  --border-accent: rgba(94,234,212,0.2);
+  --text-primary: #f0f4f8;
+  --text-secondary: #94a3b8;
+  --text-muted: #64748b;
+  --accent-teal: #5eead4;
+  --accent-cyan: #22d3ee;
+  --accent-amber: #fbbf24;
+  --accent-amber-dim: #d97706;
+  --accent-red: #f87171;
+  --accent-red-dim: #dc2626;
+  --accent-green: #4ade80;
+  --accent-green-dim: #16a34a;
+  --accent-purple: #a78bfa;
+  --accent-blue: #60a5fa;
+  --gradient-hero: linear-gradient(135deg, #0a0f1a 0%, #1a1040 50%, #0a0f1a 100%);
+  --gradient-card: linear-gradient(145deg, #151d2e, #1a2438);
+  --shadow-lg: 0 20px 60px rgba(0,0,0,0.5);
+  --shadow-glow-teal: 0 0 30px rgba(94,234,212,0.08);
+  --shadow-glow-amber: 0 0 30px rgba(251,191,36,0.08);
+  --radius: 12px;
+  --radius-lg: 20px;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; font-size: 16px; }
+body {
+  font-family: 'DM Sans', -apple-system, sans-serif;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  line-height: 1.7;
+  overflow-x: hidden;
+}
+h1, h2, h3, h4 { font-family: 'DM Serif Display', serif; font-weight: 400; }
+.mono { font-family: 'JetBrains Mono', monospace; }
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 8px; }
+::-webkit-scrollbar-track { background: var(--bg-primary); }
+::-webkit-scrollbar-thumb { background: var(--text-muted); border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: var(--text-secondary); }
+
+/* Layout */
+.container { max-width: 1320px; margin: 0 auto; padding: 0 24px; }
+section { padding: 80px 0; position: relative; }
+section::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 10%; right: 10%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--border-subtle), transparent);
+}
+
+/* Animations */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(40px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes slideInLeft {
+  from { opacity: 0; transform: translateX(-60px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+@keyframes slideInRight {
+  from { opacity: 0; transform: translateX(60px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.6; }
+}
+@keyframes countUp {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+.anim-target {
+  opacity: 0;
+  transform: translateY(40px);
+  transition: opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1), transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.anim-target.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+.anim-delay-1 { transition-delay: 0.1s; }
+.anim-delay-2 { transition-delay: 0.2s; }
+.anim-delay-3 { transition-delay: 0.3s; }
+.anim-delay-4 { transition-delay: 0.4s; }
+.anim-delay-5 { transition-delay: 0.5s; }
+
+/* Hero */
+.hero {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--gradient-hero);
+  position: relative;
+  overflow: hidden;
+  padding: 40px 0;
+}
+.hero::before {
+  display: none;
+}
+.hero::after {
+  content: '';
+  position: absolute;
+  width: 800px; height: 800px;
+  background: radial-gradient(circle, rgba(94,234,212,0.04) 0%, transparent 70%);
+  top: -200px; right: -200px;
+  border-radius: 50%;
+  pointer-events: none;
+}
+.hero-content {
+  text-align: center;
+  position: relative;
+  z-index: 2;
+  animation: fadeUp 1s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.hero-eyebrow {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.8rem;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  color: var(--accent-teal);
+  margin-bottom: 16px;
+  opacity: 0.8;
+}
+.hero h1 {
+  font-size: clamp(2.8rem, 6vw, 5.5rem);
+  line-height: 1.1;
+  margin-bottom: 8px;
+  background: linear-gradient(135deg, var(--text-primary), var(--accent-teal));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.hero-ticker {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 1.1rem;
+  color: var(--text-muted);
+  margin-bottom: 40px;
+  letter-spacing: 2px;
+}
+.hero-price {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: clamp(2.2rem, 4vw, 3.6rem);
+  font-weight: 700;
+  color: var(--accent-amber);
+  margin-bottom: 8px;
+}
+.hero-mcap {
+  font-size: 1rem;
+  color: var(--text-secondary);
+  margin-bottom: 48px;
+}
+.hero-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+  max-width: 820px;
+  margin: 0 auto;
+}
+.hero-stat {
+  background: rgba(255,255,255,0.03);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius);
+  padding: 28px 20px;
+  backdrop-filter: blur(10px);
+  transition: transform 0.3s, border-color 0.3s;
+}
+.hero-stat:hover {
+  transform: translateY(-4px);
+  border-color: var(--border-accent);
+}
+.hero-stat-label {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  margin-bottom: 8px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+.hero-stat-value {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 1.6rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+.hero-stat-change {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.85rem;
+  margin-top: 6px;
+}
+.positive { color: var(--accent-green); }
+.negative { color: var(--accent-red); }
+
+/* Section headers */
+.section-header {
+  margin-bottom: 48px;
+}
+.section-number {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.75rem;
+  color: var(--accent-teal);
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  margin-bottom: 12px;
+  opacity: 0.7;
+}
+.section-title {
+  font-size: clamp(1.8rem, 3.5vw, 2.8rem);
+  margin-bottom: 12px;
+  color: var(--accent-amber);
+}
+.section-subtitle {
+  font-size: 1rem;
+  color: var(--text-secondary);
+  max-width: 640px;
+}
+
+/* Tables */
+.table-wrap {
+  overflow-x: auto;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-card);
+  box-shadow: var(--shadow-lg);
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+thead th {
+  background: rgba(251,191,36,0.08);
+  color: var(--accent-amber);
+  font-family: 'DM Sans', sans-serif;
+  font-weight: 600;
+  text-align: right;
+  padding: 16px 20px;
+  border-bottom: 2px solid var(--border-subtle);
+  white-space: nowrap;
+  position: sticky;
+  top: 0;
+  z-index: 2;
+}
+thead th:first-child { text-align: left; }
+tbody td {
+  padding: 13px 20px;
+  text-align: right;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.85rem;
+  border-bottom: 1px solid var(--border-subtle);
+  white-space: nowrap;
+}
+tbody td:first-child {
+  text-align: left;
+  font-family: 'DM Sans', sans-serif;
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+tbody tr:nth-child(odd) { background: var(--bg-table-row); }
+tbody tr:nth-child(even) { background: var(--bg-table-row-alt); }
+tbody tr:hover { background: rgba(94,234,212,0.04); }
+.growth-badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 6px;
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+.growth-badge.up {
+  background: rgba(74,222,128,0.12);
+  color: var(--accent-green);
+}
+.growth-badge.down {
+  background: rgba(248,113,113,0.12);
+  color: var(--accent-red);
+}
+
+/* Cards */
+.card {
+  background: var(--gradient-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  padding: 32px;
+  box-shadow: var(--shadow-lg);
+  transition: transform 0.3s, border-color 0.3s, box-shadow 0.3s;
+}
+.card:hover {
+  border-color: var(--border-accent);
+  box-shadow: var(--shadow-glow-teal);
+  transform: translateY(-2px);
+}
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 24px;
+}
+.card-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+}
+
+/* Chart containers */
+.chart-container {
+  position: relative;
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  padding: 28px;
+  box-shadow: var(--shadow-lg);
+}
+.chart-container canvas {
+  max-height: 420px;
+}
+.chart-title {
+  font-family: 'DM Serif Display', serif;
+  font-size: 1.2rem;
+  color: var(--accent-amber);
+  margin-bottom: 20px;
+}
+.chart-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 28px;
+}
+
+/* Ratio cards */
+.ratio-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 20px;
+}
+.ratio-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius);
+  padding: 24px;
+  text-align: center;
+  transition: transform 0.3s, border-color 0.3s;
+}
+.ratio-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--border-accent);
+}
+.ratio-label {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  margin-bottom: 12px;
+  letter-spacing: 1px;
+}
+.ratio-values {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.ratio-year {
+  text-align: center;
+}
+.ratio-year-label {
+  font-size: 0.65rem;
+  color: var(--text-muted);
+  font-family: 'JetBrains Mono', monospace;
+}
+.ratio-year-value {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 1.15rem;
+  font-weight: 600;
+}
+.ratio-single-value {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 1.8rem;
+  font-weight: 700;
+  color: var(--accent-teal);
+}
+
+/* Sankey */
+#sankey-container {
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  padding: 28px;
+  box-shadow: var(--shadow-lg);
+  overflow: hidden;
+}
+#sankey-chart {
+  width: 100%;
+  min-height: 500px;
+}
+
+/* Analysis sections */
+.analysis-block {
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  padding: 36px;
+  margin-bottom: 28px;
+  box-shadow: var(--shadow-lg);
+}
+.analysis-block h3 {
+  font-size: 1.4rem;
+  color: var(--accent-amber);
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.analysis-block p, .analysis-block li {
+  color: var(--text-secondary);
+  line-height: 1.85;
+  margin-bottom: 10px;
+}
+.analysis-block ul {
+  padding-left: 24px;
+}
+.analysis-block li { margin-bottom: 8px; }
+.score {
+  display: inline-block;
+  font-size: 1.1rem;
+  letter-spacing: 2px;
+  padding: 4px 14px;
+  background: rgba(251,191,36,0.1);
+  border-radius: 8px;
+  color: var(--accent-amber);
+  margin-top: 8px;
+}
+
+/* DCF */
+.dcf-scenario {
+  background: var(--bg-card);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border-subtle);
+  padding: 32px;
+  margin-bottom: 24px;
+}
+.dcf-scenario h4 {
+  font-size: 1.2rem;
+  margin-bottom: 16px;
+}
+.dcf-params {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 16px;
+  margin-bottom: 20px;
+}
+.dcf-param {
+  background: rgba(255,255,255,0.02);
+  border-radius: 8px;
+  padding: 12px 16px;
+  border: 1px solid var(--border-subtle);
+}
+.dcf-param-label {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  margin-bottom: 4px;
+}
+.dcf-param-value {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 1rem;
+  font-weight: 600;
+}
+.dcf-result {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 20px 24px;
+  background: rgba(255,255,255,0.02);
+  border-radius: var(--radius);
+  border: 1px solid var(--border-subtle);
+}
+.dcf-result-label { color: var(--text-secondary); }
+.dcf-result-value {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 1.6rem;
+  font-weight: 700;
+}
+
+/* Verdict table */
+.verdict-table {
+  width: 100%;
+  margin: 32px 0;
+}
+.verdict-table th {
+  padding: 18px 24px;
+  background: rgba(251,191,36,0.08);
+}
+.verdict-table td {
+  padding: 18px 24px;
+  font-size: 0.95rem;
+}
+.verdict-overvalued {
+  background: rgba(248,113,113,0.1);
+  color: var(--accent-red);
+  padding: 4px 12px;
+  border-radius: 6px;
+  font-weight: 600;
+}
+.verdict-fair {
+  background: rgba(251,191,36,0.1);
+  color: var(--accent-amber);
+  padding: 4px 12px;
+  border-radius: 6px;
+  font-weight: 600;
+}
+
+/* Purchase cards */
+.purchase-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 24px;
+  margin-top: 36px;
+}
+.purchase-card {
+  border-radius: var(--radius-lg);
+  padding: 32px;
+  text-align: center;
+  transition: transform 0.3s;
+}
+.purchase-card:hover { transform: translateY(-4px); }
+.purchase-card.no-buy {
+  background: linear-gradient(145deg, rgba(248,113,113,0.08), rgba(220,38,38,0.04));
+  border: 1px solid rgba(248,113,113,0.2);
+}
+.purchase-card.target {
+  background: linear-gradient(145deg, rgba(251,191,36,0.08), rgba(217,119,6,0.04));
+  border: 1px solid rgba(251,191,36,0.2);
+}
+.purchase-card.buffett {
+  background: linear-gradient(145deg, rgba(94,234,212,0.08), rgba(34,211,238,0.04));
+  border: 1px solid rgba(94,234,212,0.2);
+}
+.purchase-card-title {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  margin-bottom: 12px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+.purchase-card-price {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 2.4rem;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+.purchase-card-desc {
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+}
+
+/* Risk cards */
+.risk-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 20px;
+}
+.risk-card {
+  background: var(--bg-card);
+  border: 1px solid rgba(248,113,113,0.15);
+  border-radius: var(--radius);
+  padding: 24px;
+  transition: transform 0.3s, border-color 0.3s;
+}
+.risk-card:hover {
+  transform: translateY(-3px);
+  border-color: rgba(248,113,113,0.35);
+}
+.risk-icon {
+  width: 40px; height: 40px;
+  background: rgba(248,113,113,0.1);
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  margin-bottom: 16px;
+  font-size: 1.2rem;
+}
+.risk-card h4 {
+  font-size: 1rem;
+  color: var(--accent-red);
+  margin-bottom: 8px;
+}
+.risk-card p {
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  line-height: 1.7;
+}
+
+/* Footer */
+.footer {
+  text-align: center;
+  padding: 48px 24px;
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  border-top: 1px solid var(--border-subtle);
+}
+
+/* Nav dot */
+.nav-dots {
+  position: fixed;
+  right: 20px;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.nav-dot {
+  width: 10px; height: 10px;
+  border-radius: 50%;
+  background: var(--text-muted);
+  opacity: 0.3;
+  cursor: pointer;
+  transition: opacity 0.3s, background 0.3s, transform 0.3s;
+  border: none;
+}
+.nav-dot.active {
+  opacity: 1;
+  background: var(--accent-teal);
+  transform: scale(1.3);
+}
+.nav-dot:hover { opacity: 0.7; }
+
+/* Responsive */
+@media (max-width: 1024px) {
+  .chart-grid { grid-template-columns: 1fr; }
+  .card-grid-3 { grid-template-columns: 1fr; }
+}
+@media (max-width: 768px) {
+  .hero-stats { grid-template-columns: 1fr; max-width: 360px; }
+  section { padding: 48px 0; }
+  .container { padding: 0 16px; }
+  .card { padding: 20px; }
+  .analysis-block { padding: 24px; }
+  .dcf-scenario { padding: 24px; }
+  .purchase-cards { grid-template-columns: 1fr; }
+  .nav-dots { display: none; }
+  table { font-size: 0.8rem; }
+  thead th, tbody td { padding: 10px 12px; }
+}
+
+/* Print */
+@media print {
+  body { background: #fff; color: #000; font-size: 11pt; }
+  .hero { min-height: auto; background: none; padding: 20px 0; }
+  .hero h1 { -webkit-text-fill-color: #000; font-size: 2rem; }
+  section { padding: 20px 0; break-inside: avoid; }
+  .card, .chart-container, .analysis-block, .dcf-scenario, #sankey-container, .table-wrap {
+    box-shadow: none; border: 1px solid #ddd; background: #fff;
+  }
+  .nav-dots { display: none; }
+  .hero-stat { background: #f5f5f5; }
+  .anim-target { opacity: 1; transform: none; }
+  table { font-size: 9pt; }
+  thead th { background: #eee; color: #333; }
+  tbody td { color: #333; }
+  tbody td:first-child { color: #555; }
+  .section-title { color: #b45309; }
+  .positive { color: #16a34a; }
+  .negative { color: #dc2626; }
+}
+
+/* Tooltip override for dark theme */
+.chartjs-tooltip { font-family: 'JetBrains Mono', monospace !important; }
+</style>
+</head>
+<body>
+
+<!-- Navigation Dots -->
+<nav class="nav-dots" id="navDots"></nav>
+
+<!-- ==================== SECTION 1: HERO ==================== -->
+<section class="hero" id="sec-hero">
+  <div class="hero-content container">
+    <div class="hero-eyebrow">SEC EDGAR XBRL &middot; 10-K FY2025 &middot; Filed 2026-02-05</div>
+    <h1>Alphabet Inc.</h1>
+    <div class="hero-ticker">NASDAQ: GOOGL</div>
+    <div class="hero-price mono">$315.23</div>
+    <div class="hero-mcap">市值 ~$3.85 万亿 &middot; 截至 2026年2月</div>
+    <div class="hero-stats">
+      <div class="hero-stat">
+        <div class="hero-stat-label">FY2025 营收</div>
+        <div class="hero-stat-value mono">$402.8B</div>
+        <div class="hero-stat-change positive mono">+15.1% YoY</div>
+      </div>
+      <div class="hero-stat">
+        <div class="hero-stat-label">FY2025 净利润</div>
+        <div class="hero-stat-value mono">$132.2B</div>
+        <div class="hero-stat-change positive mono">+32.0% YoY</div>
+      </div>
+      <div class="hero-stat">
+        <div class="hero-stat-label">FY2025 自由现金流</div>
+        <div class="hero-stat-value mono">$73.3B</div>
+        <div class="hero-stat-change positive mono">+0.7% YoY</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== SECTION 2: ANNUAL FINANCIAL SUMMARY ==================== -->
+<section id="sec-annual">
+  <div class="container">
+    <div class="section-header anim-target">
+      <div class="section-number">01 / 年度财务概览</div>
+      <h2 class="section-title">年度财务汇总</h2>
+      <p class="section-subtitle">基于 SEC EDGAR XBRL 数据的三年财务全景 (FY2023-FY2025)，单位：十亿美元</p>
+    </div>
+    <div class="table-wrap anim-target anim-delay-1">
+      <table>
+        <thead>
+          <tr>
+            <th>指标</th>
+            <th>FY2023</th>
+            <th>FY2024</th>
+            <th>YoY</th>
+            <th>FY2025</th>
+            <th>YoY</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>营收 Revenue</td>
+            <td>$307.4</td>
+            <td>$350.0</td>
+            <td><span class="growth-badge up">+13.9%</span></td>
+            <td>$402.8</td>
+            <td><span class="growth-badge up">+15.1%</span></td>
+          </tr>
+          <tr>
+            <td>营收成本 Cost of Revenue</td>
+            <td>$133.3</td>
+            <td>$146.3</td>
+            <td><span class="growth-badge down">+9.7%</span></td>
+            <td>$162.5</td>
+            <td><span class="growth-badge down">+11.1%</span></td>
+          </tr>
+          <tr>
+            <td>毛利润 Gross Profit</td>
+            <td>$174.1</td>
+            <td>$203.7</td>
+            <td><span class="growth-badge up">+17.0%</span></td>
+            <td>$240.3</td>
+            <td><span class="growth-badge up">+18.0%</span></td>
+          </tr>
+          <tr>
+            <td>研发费用 R&D</td>
+            <td>$45.4</td>
+            <td>$49.3</td>
+            <td><span class="growth-badge down">+8.6%</span></td>
+            <td>$61.1</td>
+            <td><span class="growth-badge down">+23.8%</span></td>
+          </tr>
+          <tr>
+            <td>营销费用 Sales & Marketing</td>
+            <td>$27.9</td>
+            <td>$27.8</td>
+            <td><span class="growth-badge up">-0.4%</span></td>
+            <td>$28.7</td>
+            <td><span class="growth-badge down">+3.2%</span></td>
+          </tr>
+          <tr>
+            <td>管理费用 G&A</td>
+            <td>$16.4</td>
+            <td>$14.2</td>
+            <td><span class="growth-badge up">-13.6%</span></td>
+            <td>$21.5</td>
+            <td><span class="growth-badge down">+51.4%</span></td>
+          </tr>
+          <tr>
+            <td>营业利润 Operating Income</td>
+            <td>$84.3</td>
+            <td>$112.4</td>
+            <td><span class="growth-badge up">+33.3%</span></td>
+            <td>$129.0</td>
+            <td><span class="growth-badge up">+14.8%</span></td>
+          </tr>
+          <tr>
+            <td>其他收入 Other Income</td>
+            <td>$1.4</td>
+            <td>$7.4</td>
+            <td><span class="growth-badge up">+421.6%</span></td>
+            <td>$29.8</td>
+            <td><span class="growth-badge up">+301.1%</span></td>
+          </tr>
+          <tr>
+            <td>净利润 Net Income</td>
+            <td>$73.8</td>
+            <td>$100.1</td>
+            <td><span class="growth-badge up">+35.7%</span></td>
+            <td>$132.2</td>
+            <td><span class="growth-badge up">+32.0%</span></td>
+          </tr>
+          <tr>
+            <td>摊薄每股收益 EPS</td>
+            <td>$5.80</td>
+            <td>$8.04</td>
+            <td><span class="growth-badge up">+38.6%</span></td>
+            <td>$10.81</td>
+            <td><span class="growth-badge up">+34.5%</span></td>
+          </tr>
+          <tr>
+            <td>经营现金流 Op Cash Flow</td>
+            <td>$101.7</td>
+            <td>$125.3</td>
+            <td><span class="growth-badge up">+23.1%</span></td>
+            <td>$164.7</td>
+            <td><span class="growth-badge up">+31.5%</span></td>
+          </tr>
+          <tr>
+            <td>资本支出 CapEx</td>
+            <td>$32.3</td>
+            <td>$52.5</td>
+            <td><span class="growth-badge down">+62.9%</span></td>
+            <td>$91.4</td>
+            <td><span class="growth-badge down">+74.1%</span></td>
+          </tr>
+          <tr>
+            <td>自由现金流 FCF</td>
+            <td>$69.5</td>
+            <td>$72.8</td>
+            <td><span class="growth-badge up">+4.7%</span></td>
+            <td>$73.3</td>
+            <td><span class="growth-badge up">+0.7%</span></td>
+          </tr>
+          <tr>
+            <td>现金及等价物 Cash</td>
+            <td>$24.0</td>
+            <td>$23.5</td>
+            <td><span class="growth-badge down">-2.4%</span></td>
+            <td>$30.7</td>
+            <td><span class="growth-badge up">+30.9%</span></td>
+          </tr>
+          <tr>
+            <td>总资产 Total Assets</td>
+            <td>$402.4</td>
+            <td>$450.3</td>
+            <td><span class="growth-badge up">+11.9%</span></td>
+            <td>$595.3</td>
+            <td><span class="growth-badge up">+32.2%</span></td>
+          </tr>
+          <tr>
+            <td>总负债 Total Liabilities</td>
+            <td>$119.0</td>
+            <td>$125.2</td>
+            <td><span class="growth-badge down">+5.2%</span></td>
+            <td>$180.0</td>
+            <td><span class="growth-badge down">+43.8%</span></td>
+          </tr>
+          <tr>
+            <td>股东权益 Equity</td>
+            <td>$283.4</td>
+            <td>$325.1</td>
+            <td><span class="growth-badge up">+14.7%</span></td>
+            <td>$415.3</td>
+            <td><span class="growth-badge up">+27.7%</span></td>
+          </tr>
+          <tr>
+            <td>长期债务 LT Debt</td>
+            <td>$11.9</td>
+            <td>$10.9</td>
+            <td><span class="growth-badge up">-8.3%</span></td>
+            <td>$46.5</td>
+            <td><span class="growth-badge down">+327.6%</span></td>
+          </tr>
+          <tr>
+            <td>股票回购 Buybacks</td>
+            <td>$61.5</td>
+            <td>$62.2</td>
+            <td><span class="growth-badge up">+1.2%</span></td>
+            <td>$45.7</td>
+            <td><span class="growth-badge down">-26.5%</span></td>
+          </tr>
+          <tr>
+            <td>流通股 Shares (B)</td>
+            <td>12.72</td>
+            <td>12.45</td>
+            <td><span class="growth-badge up">-2.2%</span></td>
+            <td>12.23</td>
+            <td><span class="growth-badge up">-1.7%</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== SECTION 3: YOY COMPARISON CHARTS ==================== -->
+<section id="sec-yoy">
+  <div class="container">
+    <div class="section-header anim-target">
+      <div class="section-number">02 / 同比分析</div>
+      <h2 class="section-title">同比增长趋势 (YoY)</h2>
+      <p class="section-subtitle">三年核心财务指标对比及季度营收走势</p>
+    </div>
+    <div class="chart-grid">
+      <div class="chart-container anim-target anim-delay-1">
+        <div class="chart-title">核心财务指标三年对比 (十亿美元)</div>
+        <canvas id="chartYoYBars"></canvas>
+      </div>
+      <div class="chart-container anim-target anim-delay-2">
+        <div class="chart-title">季度营收走势 Q1'23 - Q4'25</div>
+        <canvas id="chartQuarterlyRevenue"></canvas>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== SECTION 4: QOQ COMPARISON CHARTS ==================== -->
+<section id="sec-qoq">
+  <div class="container">
+    <div class="section-header anim-target">
+      <div class="section-number">03 / 环比分析</div>
+      <h2 class="section-title">环比增长趋势 (QoQ)</h2>
+      <p class="section-subtitle">最近两个季度对比及季度利润走势</p>
+    </div>
+    <div class="chart-grid">
+      <div class="chart-container anim-target anim-delay-1">
+        <div class="chart-title">Q3'25 vs Q4'25 核心指标 (十亿美元)</div>
+        <canvas id="chartQoQBars"></canvas>
+      </div>
+      <div class="chart-container anim-target anim-delay-2">
+        <div class="chart-title">季度净利润 & 营业利润走势</div>
+        <canvas id="chartQuarterlyProfit"></canvas>
+      </div>
+    </div>
+    <div class="chart-grid" style="margin-top:28px;">
+      <div class="chart-container anim-target anim-delay-3">
+        <div class="chart-title">季度 EPS (摊薄) 走势</div>
+        <canvas id="chartQuarterlyEPS"></canvas>
+      </div>
+      <div class="chart-container anim-target anim-delay-4">
+        <div class="chart-title">季度 CapEx & 经营现金流走势</div>
+        <canvas id="chartQuarterlyCapex"></canvas>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== SECTION 5: KEY RATIOS ==================== -->
+<section id="sec-ratios">
+  <div class="container">
+    <div class="section-header anim-target">
+      <div class="section-number">04 / 财务比率</div>
+      <h2 class="section-title">关键财务比率</h2>
+      <p class="section-subtitle">盈利能力、效率与财务健康指标一览</p>
+    </div>
+    <div class="ratio-grid anim-target anim-delay-1">
+      <div class="ratio-card">
+        <div class="ratio-label">毛利率 Gross Margin</div>
+        <div class="ratio-values">
+          <div class="ratio-year"><div class="ratio-year-label">FY23</div><div class="ratio-year-value mono" style="color:var(--accent-teal)">56.6%</div></div>
+          <div class="ratio-year"><div class="ratio-year-label">FY24</div><div class="ratio-year-value mono" style="color:var(--accent-teal)">58.2%</div></div>
+          <div class="ratio-year"><div class="ratio-year-label">FY25</div><div class="ratio-year-value mono" style="color:var(--accent-green)">59.6%</div></div>
+        </div>
+      </div>
+      <div class="ratio-card">
+        <div class="ratio-label">营业利润率 Operating Margin</div>
+        <div class="ratio-values">
+          <div class="ratio-year"><div class="ratio-year-label">FY23</div><div class="ratio-year-value mono" style="color:var(--accent-teal)">27.4%</div></div>
+          <div class="ratio-year"><div class="ratio-year-label">FY24</div><div class="ratio-year-value mono" style="color:var(--accent-teal)">32.1%</div></div>
+          <div class="ratio-year"><div class="ratio-year-label">FY25</div><div class="ratio-year-value mono" style="color:var(--accent-teal)">32.0%</div></div>
+        </div>
+      </div>
+      <div class="ratio-card">
+        <div class="ratio-label">净利率 Net Margin</div>
+        <div class="ratio-values">
+          <div class="ratio-year"><div class="ratio-year-label">FY23</div><div class="ratio-year-value mono" style="color:var(--accent-teal)">24.0%</div></div>
+          <div class="ratio-year"><div class="ratio-year-label">FY24</div><div class="ratio-year-value mono" style="color:var(--accent-teal)">28.6%</div></div>
+          <div class="ratio-year"><div class="ratio-year-label">FY25</div><div class="ratio-year-value mono" style="color:var(--accent-green)">32.8%</div></div>
+        </div>
+      </div>
+      <div class="ratio-card">
+        <div class="ratio-label">净资产收益率 ROE</div>
+        <div class="ratio-values">
+          <div class="ratio-year"><div class="ratio-year-label">FY23</div><div class="ratio-year-value mono" style="color:var(--accent-teal)">26.0%</div></div>
+          <div class="ratio-year"><div class="ratio-year-label">FY24</div><div class="ratio-year-value mono" style="color:var(--accent-teal)">30.8%</div></div>
+          <div class="ratio-year"><div class="ratio-year-label">FY25</div><div class="ratio-year-value mono" style="color:var(--accent-green)">31.8%</div></div>
+        </div>
+      </div>
+      <div class="ratio-card">
+        <div class="ratio-label">FCF 收益率 FCF Yield</div>
+        <div class="ratio-single-value">1.9%</div>
+        <div style="font-size:0.7rem;color:var(--text-muted);margin-top:4px;">$73.3B / $3,850B 市值</div>
+      </div>
+      <div class="ratio-card">
+        <div class="ratio-label">债务/权益 Debt-to-Equity</div>
+        <div class="ratio-single-value" style="color:var(--accent-amber)">11.2%</div>
+        <div style="font-size:0.7rem;color:var(--text-muted);margin-top:4px;">$46.5B / $415.3B</div>
+      </div>
+      <div class="ratio-card">
+        <div class="ratio-label">流动比率 Current Ratio</div>
+        <div class="ratio-single-value">2.01x</div>
+        <div style="font-size:0.7rem;color:var(--text-muted);margin-top:4px;">$206.0B / $102.7B</div>
+      </div>
+      <div class="ratio-card">
+        <div class="ratio-label">CapEx / 营收比</div>
+        <div class="ratio-values">
+          <div class="ratio-year"><div class="ratio-year-label">FY23</div><div class="ratio-year-value mono" style="color:var(--accent-teal)">10.5%</div></div>
+          <div class="ratio-year"><div class="ratio-year-label">FY24</div><div class="ratio-year-value mono" style="color:var(--accent-amber)">15.0%</div></div>
+          <div class="ratio-year"><div class="ratio-year-label">FY25</div><div class="ratio-year-value mono" style="color:var(--accent-red)">22.7%</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== SECTION 6: SANKEY DIAGRAM ==================== -->
+<section id="sec-sankey">
+  <div class="container">
+    <div class="section-header anim-target">
+      <div class="section-number">05 / 资金流向</div>
+      <h2 class="section-title">FY2025 资金流向桑基图</h2>
+      <p class="section-subtitle">从营收到净利润、从经营现金流到自由现金流的完整资金流转路径 (十亿美元)</p>
+    </div>
+    <div id="sankey-container" class="anim-target anim-delay-1">
+      <div id="sankey-chart"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== SECTION 7: BUFFETT ANALYSIS ==================== -->
+<section id="sec-buffett">
+  <div class="container">
+    <div class="section-header anim-target">
+      <div class="section-number">06 / 巴菲特投资逻辑</div>
+      <h2 class="section-title">巴菲特投资逻辑分析</h2>
+      <p class="section-subtitle">基于价值投资框架的五维度深度评估</p>
+    </div>
+
+    <!-- A. Moat -->
+    <div class="analysis-block anim-target anim-delay-1">
+      <h3>A. 护城河分析 (Moat Analysis)</h3>
+      <p>Alphabet 拥有互联网行业中最宽广、最深厚的经济护城河之一：</p>
+      <ul>
+        <li><strong>搜索垄断地位：</strong>Google Search 在全球搜索市场占有率超过 90%，这种近乎垄断的地位创造了极高的转换成本和网络效应。广告主别无选择，只能在 Google 平台投放广告。</li>
+        <li><strong>YouTube 视频霸主：</strong>YouTube 是全球最大的视频平台，拥有超过 25 亿月活用户，构建了创作者生态系统的飞轮效应，竞争对手难以复制。</li>
+        <li><strong>Google Cloud 快速增长：</strong>虽然市场份额仍落后于 AWS 和 Azure，但 Google Cloud 正在凭借 AI/ML 能力加速追赶，FY2025 云业务持续保持强劲增长。</li>
+        <li><strong>Android 生态系统：</strong>全球超过 30 亿台 Android 设备形成了强大的生态锁定效应，为 Google 服务（搜索、地图、Play Store）提供了稳定的分发渠道。</li>
+        <li><strong>AI/Gemini 竞争力：</strong>Alphabet 在 AI 领域拥有世界级的研究团队（DeepMind、Google Brain），Gemini 大模型在多项基准测试中表现领先，为未来护城河的延伸奠定了基础。</li>
+        <li><strong>广告网络效应：</strong>Google 拥有全球最大的数字广告平台，海量用户数据 + 先进的 AI 算法使其广告匹配效率远超竞争对手，形成正向飞轮。</li>
+      </ul>
+      <div class="score">评分：★★★★★ 超宽护城河</div>
+    </div>
+
+    <!-- B. Profitability -->
+    <div class="analysis-block anim-target anim-delay-2">
+      <h3>B. 盈利能力分析 (Profitability)</h3>
+      <p>Alphabet 展现出卓越且持续改善的盈利能力：</p>
+      <ul>
+        <li><strong>营收稳健增长：</strong>FY2023→FY2024 增长 +13.9%，FY2024→FY2025 加速至 +15.1%，在超大规模体量下仍保持双位数增长，实属罕见。</li>
+        <li><strong>营业利润率扩张：</strong>从 FY2023 的 27.4% 提升至 FY2024 的 32.1%，FY2025 维持在 32.0%，体现出良好的运营杠杆效应。</li>
+        <li><strong>净利率持续攀升：</strong>从 24.0% 大幅跃升至 32.8%，三年间提升近 9 个百分点。FY2025 的 $29.8B 其他收入（主要为投资收益）也做出了显著贡献。</li>
+        <li><strong>ROE 稳定在高位：</strong>净资产收益率从 26.0% 提升至 31.8%，持续保持在 30% 以上的优秀水平，说明公司对股东资本的使用效率极高。</li>
+        <li><strong>EPS 强劲增长：</strong>摊薄每股收益从 $5.80 增长至 $10.81，三年内增长 86.4%，受益于利润增长 + 持续回购缩股。</li>
+      </ul>
+      <div class="score">评分：★★★★★ 顶级盈利能力</div>
+    </div>
+
+    <!-- C. Financial Health -->
+    <div class="analysis-block anim-target anim-delay-3">
+      <h3>C. 财务健康度 (Financial Health)</h3>
+      <p>整体财务状况稳健，但债务激增需要密切关注：</p>
+      <ul>
+        <li><strong>现金储备：</strong>现金及等价物 $30.7B，加上短期投资后流动性充裕，足以应对短期需求。</li>
+        <li><strong>债务飙升 &#9888;：</strong>长期债务从 FY2024 的 $10.9B 飙升至 FY2025 的 $46.5B，增幅高达 327.6%，这是一个值得警惕的信号。公司显然在通过举债为 AI 基础设施的巨额投资融资。</li>
+        <li><strong>但债务比率仍可控：</strong>债务/权益比仅为 11.2%，远低于危险水平。以 Alphabet 的盈利能力和现金流生成能力，当前债务水平是完全可管理的。</li>
+        <li><strong>流动比率健康：</strong>2.01x 的流动比率表明短期偿债能力良好，流动资产是流动负债的两倍以上。</li>
+        <li><strong>总资产增长迅猛：</strong>总资产从 $450.3B 增长至 $595.3B（+32.2%），主要由 AI 基础设施投资驱动（数据中心、TPU/GPU 集群等）。</li>
+      </ul>
+      <div class="score">评分：★★★★☆ 因债务激增扣一星</div>
+    </div>
+
+    <!-- D. Capital Allocation -->
+    <div class="analysis-block anim-target anim-delay-4">
+      <h3>D. 资本配置 (Capital Allocation)</h3>
+      <p>资本配置策略发生了根本性转变，这是最值得深思的维度：</p>
+      <ul>
+        <li><strong>CapEx 激增：</strong>资本支出从 $32.3B → $52.5B → $91.4B，三年增长 183.5%。CapEx/营收比从 10.5% 飙升至 22.7%，公司正在以前所未有的速度投入 AI 基础设施。</li>
+        <li><strong>FCF 增长几乎停滞：</strong>$69.5B → $72.8B → $73.3B，尽管营收大幅增长 15.1%，自由现金流仅增长 0.7%。CapEx 几乎吞噬了全部运营现金流的增量。</li>
+        <li><strong>回购力度下降：</strong>股票回购从 $62.2B 下降至 $45.7B（-26.5%），管理层将更多资金转向资本支出，回购优先级被下调。</li>
+        <li><strong>核心矛盾：</strong>巨额 AI 投资 ($91.4B CapEx) 的回报周期不确定。如果 AI 投资无法在 3-5 年内转化为显著的增量收入和现金流，FCF 将持续承压。这是估值分析中最大的不确定因素。</li>
+        <li><strong>季度 CapEx 趋势令人担忧：</strong>Q4 2025 单季度 CapEx 达到 $27.9B，年化超过 $110B，如果这一趋势持续，FCF 可能进一步萎缩。</li>
+      </ul>
+      <div class="score" style="background:rgba(248,113,113,0.1);color:var(--accent-red);">评分：★★★☆☆ CapEx 激增严重侵蚀 FCF</div>
+    </div>
+
+    <!-- E. Management -->
+    <div class="analysis-block anim-target anim-delay-5">
+      <h3>E. 管理层质量 (Management Quality)</h3>
+      <p>管理层正在引领公司经历最重要的战略转型期：</p>
+      <ul>
+        <li><strong>Sundar Pichai 的领导力：</strong>在 AI 浪潮中展现出果断的决策力，将整个公司「All-in AI」，Gemini 模型系列、AI Overviews 搜索整合、Google Cloud AI 服务等战略布局清晰。</li>
+        <li><strong>在大举投资同时保持盈利：</strong>管理层的难能可贵之处在于，在 CapEx 增长 74% 的同时，仍将营业利润率维持在 32%，展现了成本控制能力。</li>
+        <li><strong>但也存在隐忧：</strong>G&A 费用从 $14.2B 跳升至 $21.5B（+51.4%），增幅异常；此外，$29.8B 的「其他收入」中有大量投资收益，这部分并非可持续的经营性利润。</li>
+        <li><strong>战略执行风险：</strong>AI 领域的军备竞赛意味着管理层必须在「投够」和「投过头」之间找到精准的平衡点。OpenAI/Microsoft 的竞争压力迫使 Alphabet 不得不大举投入。</li>
+      </ul>
+      <div class="score">评分：★★★★☆ 转型期需观察执行效果</div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== SECTION 8: DCF VALUATION ==================== -->
+<section id="sec-dcf">
+  <div class="container">
+    <div class="section-header anim-target">
+      <div class="section-number">07 / DCF 估值</div>
+      <h2 class="section-title">自由现金流折现估值 (DCF)</h2>
+      <p class="section-subtitle">基于三种情景假设的十年 DCF 模型，起始 FCF = $73.27B (FY2025)</p>
+    </div>
+
+    <!-- Conservative -->
+    <div class="dcf-scenario anim-target anim-delay-1">
+      <h4 style="color:var(--accent-red);">保守情景 (Conservative)</h4>
+      <p style="color:var(--text-secondary);margin-bottom:16px;font-size:0.9rem;">假设 CapEx 持续挤压 FCF，AI 投资回报缓慢</p>
+      <div class="dcf-params">
+        <div class="dcf-param"><div class="dcf-param-label">Y1-5 FCF 增速</div><div class="dcf-param-value mono" style="color:var(--accent-red)">5%</div></div>
+        <div class="dcf-param"><div class="dcf-param-label">Y6-10 FCF 增速</div><div class="dcf-param-value mono" style="color:var(--accent-red)">3%</div></div>
+        <div class="dcf-param"><div class="dcf-param-label">永续增长率</div><div class="dcf-param-value mono">2.5%</div></div>
+        <div class="dcf-param"><div class="dcf-param-label">折现率 WACC</div><div class="dcf-param-value mono">10%</div></div>
+      </div>
+      <div class="table-wrap" style="margin-bottom:20px;">
+        <table>
+          <thead><tr><th>年份</th><th>Y1</th><th>Y2</th><th>Y3</th><th>Y4</th><th>Y5</th><th>Y6</th><th>Y7</th><th>Y8</th><th>Y9</th><th>Y10</th></tr></thead>
+          <tbody><tr><td>FCF ($B)</td><td>76.9</td><td>80.8</td><td>84.8</td><td>89.0</td><td>93.5</td><td>96.3</td><td>99.2</td><td>102.2</td><td>105.2</td><td>108.4</td></tr></tbody>
+        </table>
+      </div>
+      <div class="dcf-result">
+        <div>
+          <div class="dcf-result-label">终值 Terminal Value: $1,481.5B</div>
+          <div class="dcf-result-label" style="margin-top:4px;">FCF 现值 + 终值现值 = $651.1B + $571.0B</div>
+        </div>
+        <div style="margin-left:auto;text-align:right;">
+          <div class="dcf-result-label">内在价值/股</div>
+          <div class="dcf-result-value" style="color:var(--accent-red);">~$99.93</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Base -->
+    <div class="dcf-scenario anim-target anim-delay-2">
+      <h4 style="color:var(--accent-amber);">基准情景 (Base Case)</h4>
+      <p style="color:var(--text-secondary);margin-bottom:16px;font-size:0.9rem;">假设营收增长助力，CapEx 逐步稳定</p>
+      <div class="dcf-params">
+        <div class="dcf-param"><div class="dcf-param-label">Y1-5 FCF 增速</div><div class="dcf-param-value mono" style="color:var(--accent-amber)">12%</div></div>
+        <div class="dcf-param"><div class="dcf-param-label">Y6-10 FCF 增速</div><div class="dcf-param-value mono" style="color:var(--accent-amber)">8%</div></div>
+        <div class="dcf-param"><div class="dcf-param-label">永续增长率</div><div class="dcf-param-value mono">3%</div></div>
+        <div class="dcf-param"><div class="dcf-param-label">折现率 WACC</div><div class="dcf-param-value mono">9%</div></div>
+      </div>
+      <div class="table-wrap" style="margin-bottom:20px;">
+        <table>
+          <thead><tr><th>年份</th><th>Y1</th><th>Y2</th><th>Y3</th><th>Y4</th><th>Y5</th><th>Y6</th><th>Y7</th><th>Y8</th><th>Y9</th><th>Y10</th></tr></thead>
+          <tbody><tr><td>FCF ($B)</td><td>82.1</td><td>91.9</td><td>102.9</td><td>115.3</td><td>129.1</td><td>139.5</td><td>150.6</td><td>162.7</td><td>175.7</td><td>189.7</td></tr></tbody>
+        </table>
+      </div>
+      <div class="dcf-result">
+        <div>
+          <div class="dcf-result-label">终值 Terminal Value: $3,255.2B</div>
+          <div class="dcf-result-label" style="margin-top:4px;">FCF 现值 + 终值现值 = $769.0B + $1,373.5B</div>
+        </div>
+        <div style="margin-left:auto;text-align:right;">
+          <div class="dcf-result-label">内在价值/股</div>
+          <div class="dcf-result-value" style="color:var(--accent-amber);">~$175.19</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Optimistic -->
+    <div class="dcf-scenario anim-target anim-delay-3">
+      <h4 style="color:var(--accent-green);">乐观情景 (Optimistic)</h4>
+      <p style="color:var(--text-secondary);margin-bottom:16px;font-size:0.9rem;">假设 AI 货币化全面兑现，CapEx 产生超额回报</p>
+      <div class="dcf-params">
+        <div class="dcf-param"><div class="dcf-param-label">Y1-5 FCF 增速</div><div class="dcf-param-value mono" style="color:var(--accent-green)">18%</div></div>
+        <div class="dcf-param"><div class="dcf-param-label">Y6-10 FCF 增速</div><div class="dcf-param-value mono" style="color:var(--accent-green)">12%</div></div>
+        <div class="dcf-param"><div class="dcf-param-label">永续增长率</div><div class="dcf-param-value mono">3.5%</div></div>
+        <div class="dcf-param"><div class="dcf-param-label">折现率 WACC</div><div class="dcf-param-value mono">8.5%</div></div>
+      </div>
+      <div class="table-wrap" style="margin-bottom:20px;">
+        <table>
+          <thead><tr><th>年份</th><th>Y1</th><th>Y2</th><th>Y3</th><th>Y4</th><th>Y5</th><th>Y6</th><th>Y7</th><th>Y8</th><th>Y9</th><th>Y10</th></tr></thead>
+          <tbody><tr><td>FCF ($B)</td><td>86.5</td><td>102.0</td><td>120.4</td><td>142.1</td><td>167.6</td><td>187.7</td><td>210.2</td><td>235.5</td><td>263.7</td><td>295.4</td></tr></tbody>
+        </table>
+      </div>
+      <div class="dcf-result">
+        <div>
+          <div class="dcf-result-label">终值 Terminal Value: $6,114.4B</div>
+          <div class="dcf-result-label" style="margin-top:4px;">FCF 现值 + 终值现值 = $1,066.0B + $2,691.3B</div>
+        </div>
+        <div style="margin-left:auto;text-align:right;">
+          <div class="dcf-result-label">内在价值/股</div>
+          <div class="dcf-result-value" style="color:var(--accent-green);">~$307.20</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- DCF Chart -->
+    <div class="chart-container anim-target anim-delay-4" style="margin-top:28px;">
+      <div class="chart-title">三种情景 FCF 投影 (十亿美元)</div>
+      <canvas id="chartDCF"></canvas>
+    </div>
+
+    <!-- Verdict Table -->
+    <div class="table-wrap anim-target anim-delay-5" style="margin-top:32px;">
+      <table class="verdict-table">
+        <thead>
+          <tr>
+            <th>情景</th>
+            <th>内在价值/股</th>
+            <th>vs 市场价 $315</th>
+            <th>判断</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td style="font-family:'DM Sans';font-weight:600;color:var(--accent-red);">保守</td>
+            <td style="color:var(--accent-red);">~$100</td>
+            <td style="color:var(--accent-red);">-68% 高估</td>
+            <td><span class="verdict-overvalued">极度高估</span></td>
+          </tr>
+          <tr>
+            <td style="font-family:'DM Sans';font-weight:600;color:var(--accent-amber);">基准</td>
+            <td style="color:var(--accent-amber);">~$175</td>
+            <td style="color:var(--accent-amber);">-44% 高估</td>
+            <td><span class="verdict-overvalued">显著高估</span></td>
+          </tr>
+          <tr>
+            <td style="font-family:'DM Sans';font-weight:600;color:var(--accent-green);">乐观</td>
+            <td style="color:var(--accent-green);">~$307</td>
+            <td style="color:var(--accent-green);">-3%</td>
+            <td><span class="verdict-fair">接近合理</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== SECTION 9: BUFFETT PURCHASE DECISION ==================== -->
+<section id="sec-decision">
+  <div class="container">
+    <div class="section-header anim-target">
+      <div class="section-number">08 / 购买决策</div>
+      <h2 class="section-title">巴菲特会买吗？</h2>
+      <p class="section-subtitle">基于价值投资框架的最终购买决策分析</p>
+    </div>
+
+    <div class="analysis-block anim-target anim-delay-1">
+      <h3>综合结论</h3>
+      <p>按传统 DCF 估值框架分析，<strong style="color:var(--accent-amber);">当前 $315.23 的股价在基准情景下显著高估约 44%</strong>。市场给出的定价隐含了极高的增长预期——FCF 需要在未来十年内维持 18%+ 的复合增长率才能勉强支撑当前股价。</p>
+      <p><strong style="color:var(--accent-red);">巴菲特最关心的核心矛盾：</strong>资本支出从 $32.3B 飙升至 $91.4B（三年增长 +184%），而自由现金流仅从 $69.5B 增长至 $73.3B（仅 +5.4%）。经营现金流的增长几乎全部被 CapEx 吞噬。这意味着 AI 基础设施的天量投资目前尚未转化为增量自由现金流。</p>
+      <p>巴菲特历来偏好「低资本密集度 + 高确定性」的企业。Alphabet 正在从一家轻资产的广告平台转型为重资产的 AI 基础设施企业，CapEx/营收比从 10.5% 跃升至 22.7%。这种资本密集度的根本性转变与巴菲特的投资偏好相悖。</p>
+      <p>此外，$29.8B 的「其他收入」（主要为投资收益和公允价值变动）存在很大的波动性和不可持续性。如果剔除这部分，FY2025 的「核心」税前利润将下降约 19%。</p>
+      <p>值得注意的是，<strong>巴菲特的伯克希尔·哈撒韦在 2023 年底实际上已经清仓了所持有的 GOOG 股份</strong>，这一行动本身就是最好的信号。</p>
+      <p style="margin-top:16px;color:var(--text-primary);font-weight:600;">结论：巴菲特大概率不会在当前价位购买 GOOGL。</p>
+    </div>
+
+    <div class="purchase-cards anim-target anim-delay-2">
+      <div class="purchase-card no-buy">
+        <div class="purchase-card-title">当前市场价格</div>
+        <div class="purchase-card-price mono" style="color:var(--accent-red);">$315.23</div>
+        <div class="purchase-card-desc">基准 DCF 内在价值 $175，溢价 80%<br>巴菲特不会在此价位购买</div>
+      </div>
+      <div class="purchase-card target">
+        <div class="purchase-card-title">合理购买价格 (基准 DCF)</div>
+        <div class="purchase-card-price mono" style="color:var(--accent-amber);">~$175</div>
+        <div class="purchase-card-desc">基准情景内在价值<br>需从当前价格下跌 44%</div>
+      </div>
+      <div class="purchase-card target">
+        <div class="purchase-card-title">25% 安全边际价格</div>
+        <div class="purchase-card-price mono" style="color:var(--accent-amber);">~$131</div>
+        <div class="purchase-card-desc">基准内在价值 x 0.75<br>需从当前价格下跌 58%</div>
+      </div>
+      <div class="purchase-card buffett">
+        <div class="purchase-card-title">巴菲特偏好价格 (40% 安全边际)</div>
+        <div class="purchase-card-price mono" style="color:var(--accent-teal);">~$105</div>
+        <div class="purchase-card-desc">基准内在价值 x 0.60<br>需从当前价格下跌 67%</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== SECTION 10: RISK FACTORS ==================== -->
+<section id="sec-risks">
+  <div class="container">
+    <div class="section-header anim-target">
+      <div class="section-number">09 / 风险因素</div>
+      <h2 class="section-title">风险因素</h2>
+      <p class="section-subtitle">投资 Alphabet 需要关注的关键风险</p>
+    </div>
+    <div class="risk-grid anim-target anim-delay-1">
+      <div class="risk-card">
+        <div class="risk-icon">&#9888;</div>
+        <h4>AI CapEx 回报不确定性</h4>
+        <p>FY2025 资本支出达到 $91.4B，同比增长 74%。AI 基础设施的巨额投入能否在 3-5 年内转化为可观的增量收入和利润仍存在重大不确定性。如果 AI 投资回报低于预期，FCF 可能持续被挤压，估值面临下行压力。</p>
+      </div>
+      <div class="risk-card">
+        <div class="risk-icon">&#9878;</div>
+        <h4>反垄断诉讼风险</h4>
+        <p>Google 面临美国司法部关于搜索垄断的反垄断诉讼。潜在的补救措施可能包括拆分 Chrome 浏览器、限制默认搜索协议等，这可能直接威胁到核心搜索广告业务。欧盟和其他司法管辖区的反垄断压力同样不容忽视。</p>
+      </div>
+      <div class="risk-card">
+        <div class="risk-icon">&#9733;</div>
+        <h4>广告市场周期性</h4>
+        <p>Alphabet 营收的 ~80% 来自广告业务。在经济衰退期间，广告预算通常是企业最先削减的支出之一。如果全球经济出现下行，广告收入可能面临显著压力。</p>
+      </div>
+      <div class="risk-card">
+        <div class="risk-icon">&#9889;</div>
+        <h4>AI 竞争加剧</h4>
+        <p>OpenAI（获微软投资）、Anthropic、Meta 等都在 AI 领域大举投入。ChatGPT 的搜索整合功能可能逐步侵蚀 Google 搜索的市场份额。AI 领域的竞争格局仍在快速演变，Alphabet 的领先优势并非不可撼动。</p>
+      </div>
+      <div class="risk-card">
+        <div class="risk-icon">&#9830;</div>
+        <h4>长期债务快速增长</h4>
+        <p>长期债务从 $10.9B 飙升至 $46.5B（+327.6%），虽然债务/权益比仅 11.2%，但增长速度令人担忧。如果利率环境维持在较高水平，借贷成本将持续上升。公司从轻资产向重资产的转变正在改变其财务特征。</p>
+      </div>
+      <div class="risk-card">
+        <div class="risk-icon">&#9670;</div>
+        <h4>其他收入波动性</h4>
+        <p>FY2025 的 $29.8B 其他收入主要来自投资组合的公允价值变动和已实现收益。这部分收入具有高度波动性和不可预测性，不应被视为可持续的核心利润来源。投资者需关注剔除此项后的核心盈利趋势。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer class="footer">
+  <div class="container">
+    <p>数据来源：SEC EDGAR XBRL (10-K FY2025, filed 2026-02-05) &middot; 本页面仅供研究参考，不构成投资建议</p>
+    <p style="margin-top:8px;font-family:'JetBrains Mono',monospace;font-size:0.7rem;color:var(--text-muted);">Generated 2026-02</p>
+  </div>
+</footer>
+
+<script>
+// ==============================
+// Intersection Observer Animations
+// ==============================
+document.addEventListener('DOMContentLoaded', () => {
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+      }
+    });
+  }, { threshold: 0.08, rootMargin: '0px 0px -40px 0px' });
+
+  document.querySelectorAll('.anim-target').forEach(el => observer.observe(el));
+
+  // Nav dots
+  const sections = document.querySelectorAll('section[id]');
+  const navDotsContainer = document.getElementById('navDots');
+  sections.forEach((sec, i) => {
+    const dot = document.createElement('button');
+    dot.className = 'nav-dot';
+    dot.title = sec.id;
+    dot.addEventListener('click', () => sec.scrollIntoView({ behavior: 'smooth' }));
+    navDotsContainer.appendChild(dot);
+  });
+  const dots = navDotsContainer.querySelectorAll('.nav-dot');
+  const secObserver = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        const idx = Array.from(sections).indexOf(entry.target);
+        dots.forEach((d, i) => d.classList.toggle('active', i === idx));
+      }
+    });
+  }, { threshold: 0.3 });
+  sections.forEach(sec => secObserver.observe(sec));
+});
+
+// ==============================
+// Chart.js Global Config
+// ==============================
+Chart.defaults.color = '#94a3b8';
+Chart.defaults.borderColor = 'rgba(255,255,255,0.06)';
+Chart.defaults.font.family = "'DM Sans', sans-serif";
+
+const COLORS = {
+  teal: '#5eead4',
+  cyan: '#22d3ee',
+  amber: '#fbbf24',
+  red: '#f87171',
+  green: '#4ade80',
+  purple: '#a78bfa',
+  blue: '#60a5fa',
+  tealAlpha: 'rgba(94,234,212,0.15)',
+  cyanAlpha: 'rgba(34,211,238,0.15)',
+  amberAlpha: 'rgba(251,191,36,0.15)',
+  redAlpha: 'rgba(248,113,113,0.15)',
+  greenAlpha: 'rgba(74,222,128,0.15)',
+  purpleAlpha: 'rgba(167,139,250,0.15)',
+  blueAlpha: 'rgba(96,165,250,0.15)',
+};
+
+const tooltipConfig = {
+  backgroundColor: '#1e293b',
+  titleColor: '#f0f4f8',
+  bodyColor: '#94a3b8',
+  borderColor: 'rgba(255,255,255,0.1)',
+  borderWidth: 1,
+  cornerRadius: 8,
+  padding: 12,
+  titleFont: { family: "'DM Sans', sans-serif", weight: '600' },
+  bodyFont: { family: "'JetBrains Mono', monospace", size: 12 },
+  displayColors: true,
+};
+
+// ==============================
+// Chart 1: YoY Grouped Bars
+// ==============================
+new Chart(document.getElementById('chartYoYBars'), {
+  type: 'bar',
+  data: {
+    labels: ['营收', '毛利润', '营业利润', '净利润', '自由现金流'],
+    datasets: [
+      {
+        label: 'FY2023',
+        data: [307.4, 174.1, 84.3, 73.8, 69.5],
+        backgroundColor: COLORS.blueAlpha,
+        borderColor: COLORS.blue,
+        borderWidth: 1.5,
+        borderRadius: 6,
+      },
+      {
+        label: 'FY2024',
+        data: [350.0, 203.7, 112.4, 100.1, 72.8],
+        backgroundColor: COLORS.amberAlpha,
+        borderColor: COLORS.amber,
+        borderWidth: 1.5,
+        borderRadius: 6,
+      },
+      {
+        label: 'FY2025',
+        data: [402.8, 240.3, 129.0, 132.2, 73.3],
+        backgroundColor: COLORS.tealAlpha,
+        borderColor: COLORS.teal,
+        borderWidth: 1.5,
+        borderRadius: 6,
+      },
+    ]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: true,
+    aspectRatio: 1.6,
+    plugins: {
+      legend: { position: 'top', labels: { usePointStyle: true, pointStyle: 'rectRounded', padding: 20, font: { size: 12 } } },
+      tooltip: { ...tooltipConfig, callbacks: { label: ctx => `${ctx.dataset.label}: $${ctx.parsed.y.toFixed(1)}B` } },
+    },
+    scales: {
+      x: { grid: { display: false }, ticks: { font: { size: 11 } } },
+      y: {
+        grid: { color: 'rgba(255,255,255,0.04)' },
+        ticks: { callback: v => '$' + v + 'B', font: { family: "'JetBrains Mono', monospace", size: 11 } },
+      }
+    }
+  }
+});
+
+// ==============================
+// Chart 2: Quarterly Revenue Line
+// ==============================
+const qLabels = ['Q1\'23','Q2\'23','Q3\'23','Q4\'23','Q1\'24','Q2\'24','Q3\'24','Q4\'24','Q1\'25','Q2\'25','Q3\'25','Q4\'25'];
+new Chart(document.getElementById('chartQuarterlyRevenue'), {
+  type: 'line',
+  data: {
+    labels: qLabels,
+    datasets: [{
+      label: '季度营收 ($B)',
+      data: [69.8, 74.6, 76.7, 86.3, 80.5, 84.7, 88.3, 96.5, 90.2, 96.4, 102.3, 113.8],
+      borderColor: COLORS.teal,
+      backgroundColor: COLORS.tealAlpha,
+      fill: true,
+      tension: 0.35,
+      pointRadius: 5,
+      pointHoverRadius: 8,
+      pointBackgroundColor: COLORS.teal,
+      borderWidth: 2.5,
+    }]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: true,
+    aspectRatio: 1.6,
+    plugins: {
+      legend: { display: false },
+      tooltip: { ...tooltipConfig, callbacks: { label: ctx => `营收: $${ctx.parsed.y.toFixed(1)}B` } },
+    },
+    scales: {
+      x: { grid: { display: false }, ticks: { font: { size: 10 } } },
+      y: {
+        grid: { color: 'rgba(255,255,255,0.04)' },
+        ticks: { callback: v => '$' + v + 'B', font: { family: "'JetBrains Mono', monospace", size: 11 } },
+        beginAtZero: false,
+      }
+    }
+  }
+});
+
+// ==============================
+// Chart 3: QoQ Bars
+// ==============================
+new Chart(document.getElementById('chartQoQBars'), {
+  type: 'bar',
+  data: {
+    labels: ['营收', '营业利润', '净利润'],
+    datasets: [
+      {
+        label: 'Q3\'25',
+        data: [102.3, 31.2, 35.0],
+        backgroundColor: COLORS.amberAlpha,
+        borderColor: COLORS.amber,
+        borderWidth: 1.5,
+        borderRadius: 6,
+      },
+      {
+        label: 'Q4\'25',
+        data: [113.8, 35.9, 34.5],
+        backgroundColor: COLORS.tealAlpha,
+        borderColor: COLORS.teal,
+        borderWidth: 1.5,
+        borderRadius: 6,
+      },
+    ]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: true,
+    aspectRatio: 1.6,
+    plugins: {
+      legend: { position: 'top', labels: { usePointStyle: true, pointStyle: 'rectRounded', padding: 20, font: { size: 12 } } },
+      tooltip: { ...tooltipConfig, callbacks: { label: ctx => `${ctx.dataset.label}: $${ctx.parsed.y.toFixed(1)}B` } },
+    },
+    scales: {
+      x: { grid: { display: false }, ticks: { font: { size: 11 } } },
+      y: {
+        grid: { color: 'rgba(255,255,255,0.04)' },
+        ticks: { callback: v => '$' + v + 'B', font: { family: "'JetBrains Mono', monospace", size: 11 } },
+        beginAtZero: false,
+      }
+    }
+  }
+});
+
+// ==============================
+// Chart 4: Quarterly Profit Lines
+// ==============================
+new Chart(document.getElementById('chartQuarterlyProfit'), {
+  type: 'line',
+  data: {
+    labels: qLabels,
+    datasets: [
+      {
+        label: '净利润 ($B)',
+        data: [15.1, 18.4, 19.7, 20.7, 23.7, 23.6, 26.3, 26.5, 34.5, 28.2, 35.0, 34.5],
+        borderColor: COLORS.teal,
+        backgroundColor: 'transparent',
+        tension: 0.35,
+        pointRadius: 4,
+        pointHoverRadius: 7,
+        pointBackgroundColor: COLORS.teal,
+        borderWidth: 2.5,
+      },
+      {
+        label: '营业利润 ($B)',
+        data: [17.4, 21.8, 21.3, 23.7, 25.5, 27.4, 28.5, 31.0, 30.6, 31.3, 31.2, 35.9],
+        borderColor: COLORS.amber,
+        backgroundColor: 'transparent',
+        tension: 0.35,
+        pointRadius: 4,
+        pointHoverRadius: 7,
+        pointBackgroundColor: COLORS.amber,
+        borderWidth: 2.5,
+      },
+    ]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: true,
+    aspectRatio: 1.6,
+    plugins: {
+      legend: { position: 'top', labels: { usePointStyle: true, pointStyle: 'circle', padding: 20, font: { size: 12 } } },
+      tooltip: { ...tooltipConfig, callbacks: { label: ctx => `${ctx.dataset.label}: $${ctx.parsed.y.toFixed(1)}B` } },
+    },
+    scales: {
+      x: { grid: { display: false }, ticks: { font: { size: 10 } } },
+      y: {
+        grid: { color: 'rgba(255,255,255,0.04)' },
+        ticks: { callback: v => '$' + v + 'B', font: { family: "'JetBrains Mono', monospace", size: 11 } },
+        beginAtZero: false,
+      }
+    }
+  }
+});
+
+// ==============================
+// Chart 5: Quarterly EPS
+// ==============================
+new Chart(document.getElementById('chartQuarterlyEPS'), {
+  type: 'bar',
+  data: {
+    labels: qLabels,
+    datasets: [{
+      label: 'EPS (摊薄)',
+      data: [1.17, 1.44, 1.55, 1.64, 1.89, 1.89, 2.12, 2.14, 2.81, 2.31, 2.87, 2.82],
+      backgroundColor: qLabels.map((_, i) => i >= 8 ? COLORS.tealAlpha : (i >= 4 ? COLORS.amberAlpha : COLORS.blueAlpha)),
+      borderColor: qLabels.map((_, i) => i >= 8 ? COLORS.teal : (i >= 4 ? COLORS.amber : COLORS.blue)),
+      borderWidth: 1.5,
+      borderRadius: 6,
+    }]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: true,
+    aspectRatio: 1.6,
+    plugins: {
+      legend: { display: false },
+      tooltip: { ...tooltipConfig, callbacks: { label: ctx => `EPS: $${ctx.parsed.y.toFixed(2)}` } },
+    },
+    scales: {
+      x: { grid: { display: false }, ticks: { font: { size: 10 } } },
+      y: {
+        grid: { color: 'rgba(255,255,255,0.04)' },
+        ticks: { callback: v => '$' + v.toFixed(2), font: { family: "'JetBrains Mono', monospace", size: 11 } },
+        beginAtZero: false,
+      }
+    }
+  }
+});
+
+// ==============================
+// Chart 6: Quarterly CapEx & OpCF
+// ==============================
+const qLabels8 = ['Q1\'24','Q2\'24','Q3\'24','Q4\'24','Q1\'25','Q2\'25','Q3\'25','Q4\'25'];
+new Chart(document.getElementById('chartQuarterlyCapex'), {
+  type: 'bar',
+  data: {
+    labels: qLabels8,
+    datasets: [
+      {
+        label: '经营现金流 ($B)',
+        data: [28.8, 26.6, 30.7, 39.1, 36.2, 27.7, 48.4, 52.4],
+        backgroundColor: COLORS.tealAlpha,
+        borderColor: COLORS.teal,
+        borderWidth: 1.5,
+        borderRadius: 6,
+      },
+      {
+        label: '资本支出 ($B)',
+        data: [12.0, 13.2, 13.1, 14.3, 17.2, 22.4, 24.0, 27.9],
+        backgroundColor: COLORS.redAlpha,
+        borderColor: COLORS.red,
+        borderWidth: 1.5,
+        borderRadius: 6,
+      },
+    ]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: true,
+    aspectRatio: 1.6,
+    plugins: {
+      legend: { position: 'top', labels: { usePointStyle: true, pointStyle: 'rectRounded', padding: 20, font: { size: 12 } } },
+      tooltip: { ...tooltipConfig, callbacks: { label: ctx => `${ctx.dataset.label}: $${ctx.parsed.y.toFixed(1)}B` } },
+    },
+    scales: {
+      x: { grid: { display: false }, ticks: { font: { size: 10 } } },
+      y: {
+        grid: { color: 'rgba(255,255,255,0.04)' },
+        ticks: { callback: v => '$' + v + 'B', font: { family: "'JetBrains Mono', monospace", size: 11 } },
+      }
+    }
+  }
+});
+
+// ==============================
+// Chart 7: DCF Projection Lines
+// ==============================
+new Chart(document.getElementById('chartDCF'), {
+  type: 'line',
+  data: {
+    labels: ['当前','Y1','Y2','Y3','Y4','Y5','Y6','Y7','Y8','Y9','Y10'],
+    datasets: [
+      {
+        label: '保守',
+        data: [73.3, 76.9, 80.8, 84.8, 89.0, 93.5, 96.3, 99.2, 102.2, 105.2, 108.4],
+        borderColor: COLORS.red,
+        backgroundColor: 'transparent',
+        borderWidth: 2,
+        borderDash: [6, 4],
+        tension: 0.3,
+        pointRadius: 3,
+        pointBackgroundColor: COLORS.red,
+      },
+      {
+        label: '基准',
+        data: [73.3, 82.1, 91.9, 102.9, 115.3, 129.1, 139.5, 150.6, 162.7, 175.7, 189.7],
+        borderColor: COLORS.amber,
+        backgroundColor: 'transparent',
+        borderWidth: 2.5,
+        tension: 0.3,
+        pointRadius: 4,
+        pointBackgroundColor: COLORS.amber,
+      },
+      {
+        label: '乐观',
+        data: [73.3, 86.5, 102.0, 120.4, 142.1, 167.6, 187.7, 210.2, 235.5, 263.7, 295.4],
+        borderColor: COLORS.green,
+        backgroundColor: COLORS.greenAlpha,
+        fill: true,
+        borderWidth: 2,
+        borderDash: [6, 4],
+        tension: 0.3,
+        pointRadius: 3,
+        pointBackgroundColor: COLORS.green,
+      },
+    ]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: true,
+    aspectRatio: 2,
+    plugins: {
+      legend: { position: 'top', labels: { usePointStyle: true, pointStyle: 'circle', padding: 20, font: { size: 12 } } },
+      tooltip: { ...tooltipConfig, callbacks: { label: ctx => `${ctx.dataset.label}: $${ctx.parsed.y.toFixed(1)}B` } },
+    },
+    scales: {
+      x: { grid: { display: false }, ticks: { font: { size: 11 } } },
+      y: {
+        grid: { color: 'rgba(255,255,255,0.04)' },
+        ticks: { callback: v => '$' + v + 'B', font: { family: "'JetBrains Mono', monospace", size: 11 } },
+      }
+    }
+  }
+});
+
+// ==============================
+// Google Charts Sankey Diagram
+// ==============================
+google.charts.load('current', { packages: ['sankey'] });
+google.charts.setOnLoadCallback(drawSankey);
+
+function drawSankey() {
+  const data = new google.visualization.DataTable();
+  data.addColumn('string', 'From');
+  data.addColumn('string', 'To');
+  data.addColumn('number', 'Value');
+  data.addRows([
+    // Revenue split
+    ['营收 $402.8B', '营收成本 $162.5B', 162.5],
+    ['营收 $402.8B', '毛利润 $240.3B', 240.3],
+    // Gross profit split
+    ['毛利润 $240.3B', '研发费用 $61.1B', 61.1],
+    ['毛利润 $240.3B', '营销费用 $28.7B', 28.7],
+    ['毛利润 $240.3B', '管理费用 $21.5B', 21.5],
+    ['毛利润 $240.3B', '营业利润 $129.0B', 129.0],
+    // Operating income + other income
+    ['营业利润 $129.0B', '税前利润 $158.8B', 129.0],
+    ['其他收入 $29.8B', '税前利润 $158.8B', 29.8],
+    // Pre-tax split
+    ['税前利润 $158.8B', '所得税 $26.7B', 26.7],
+    ['税前利润 $158.8B', '净利润 $132.2B', 132.2],
+    // Operating cash flow split
+    ['经营现金流 $164.7B', '资本支出 $91.4B', 91.4],
+    ['经营现金流 $164.7B', '自由现金流 $73.3B', 73.3],
+  ]);
+
+  const options = {
+    height: 520,
+    sankey: {
+      node: {
+        colors: ['#5eead4', '#f87171', '#4ade80', '#a78bfa', '#60a5fa', '#fbbf24', '#22d3ee', '#fb923c', '#818cf8', '#5eead4', '#f87171', '#4ade80'],
+        label: {
+          fontName: 'DM Sans',
+          fontSize: 13,
+          color: '#f0f4f8',
+          bold: true,
+        },
+        nodePadding: 24,
+        width: 14,
+        interactivity: true,
+      },
+      link: {
+        colorMode: 'gradient',
+        colors: ['#5eead4', '#f87171', '#4ade80', '#a78bfa', '#60a5fa', '#fbbf24', '#22d3ee'],
+        fillOpacity: 0.25,
+        color: { fillOpacity: 0.2 },
+      },
+      iterations: 64,
+    },
+    tooltip: {
+      textStyle: {
+        fontName: 'JetBrains Mono',
+        fontSize: 12,
+      },
+    },
+    backgroundColor: 'transparent',
+  };
+
+  const chart = new google.visualization.Sankey(document.getElementById('sankey-chart'));
+  chart.draw(data, options);
+
+  // Redraw on resize
+  let resizeTimer;
+  window.addEventListener('resize', () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => chart.draw(data, options), 250);
+  });
+}
+</script>
+</body>
+</html>
